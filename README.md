@@ -1,60 +1,89 @@
-# 🛠️ Windows Network Toolkit
 
-A personal command-line network troubleshooting kit for Windows,
-built with batch scripts and PowerShell.
+# Network Troubleshooting Lab
+
+A Windows-based networking troubleshooting toolkit using Batch scripting and PowerShell.
+
+## Project Overview
+
+This project demonstrates practical networking diagnostics and IT support troubleshooting using built-in Windows commands and PowerShell scripts.
 
 ## Features
-- Full network diagnostics with auto-saved logs
-- nmap integration with a guided scan menu
-- Quick commands: ipconfig, ping, netstat, DNS flush
-- Network-wide host discovery and port scanning
-- PowerShell health check with connectivity tests
 
-## Requirements
+- Network adapter information
+- IP configuration diagnostics
+- DNS server inspection
+- Gateway connectivity testing
+- Ping and traceroute testing
+- DNS lookup using nslookup
+- ARP and routing table inspection
+- Active network connection monitoring
+- Automated diagnostic report generation
+- Practical troubleshooting scenarios
+
+## Technologies
+
 - Windows 10/11
-- [nmap](https://nmap.org/download.html) installed at `C:\Program Files (x86)\Nmap\`
-- PowerShell 5.0+
-- Run as **Administrator** for full functionality
+- Command Prompt
+- PowerShell
+- Batch scripting
+- GitHub
 
-## Setup
-1. Clone this repo:
-```bash
-   git clone https://github.com/ginet001/windows-network-toolkit.git
+## Project Structure
+
+```text
+network-troubleshooting-lab/
+├── scripts/
+│   ├── full_diag.bat
+│   └── net_health.ps1
+├── docs/
+│   └── troubleshooting-scenarios.md
+├── LaunchNetwork.bat
+└── README.md
 ```
-2. Copy the folder to `C:\NetToolkit\`
-3. Install nmap from https://nmap.org
-4. Right-click `LaunchKit.bat` → Run as Administrator
 
-## Usage
-Run `LaunchKit.bat` and pick from the menu:
+## Commands Used
 
-| Option | Description |
-|--------|-------------|
-| 1 | Full diagnostic — saves timestamped log |
-| 2 | Quick ping test |
-| 3 | View open/listening ports |
-| 4 | Flush DNS cache |
-| 5 | Release & renew IP |
-| 6 | PowerShell health check |
-| 7 | nmap scan menu |
-| 8 | ipconfig |
-| 9 | ipconfig /all |
+| Command | Purpose |
+|---|---|
+| ipconfig /all | Network configuration |
+| ping | Connectivity testing |
+| tracert | Route tracing |
+| nslookup | DNS lookup |
+| route print | Routing information |
+| arp -a | ARP table |
+| netstat -ano | Network connections |
+| ipconfig /flushdns | Clear DNS cache |
 
-## nmap Scan Types
-| Option | Flag | Use Case |
-|--------|------|----------|
-| Ping scan | `-sn` | Find live hosts fast |
-| Quick scan | `-F` | Top 100 ports |
-| Full scan | `-p-` | All 65535 ports |
-| Version | `-sV` | Detect service versions |
-| OS detect | `-O` | Identify operating systems |
-| Aggressive | `-A` | Full info (slow) |
+## How to Run
 
-## Logs
-All diagnostic output is saved to `C:\NetToolkit\logs\` with timestamps.
+1. Download or clone this repository.
+2. Open the project on a Windows computer.
+3. Navigate to the scripts folder.
+4. Run the diagnostic scripts.
+5. Review the generated reports.
 
-## Disclaimer
-Only scan networks you own or have explicit permission to scan.
+Run scripts only on systems you are authorized to administer.
 
-## License
-MIT
+## Troubleshooting Documentation
+
+See [Troubleshooting Scenarios](docs/troubleshooting-scenarios.md).
+
+## Learning Outcomes
+
+- Windows networking fundamentals
+- IP addressing and DNS
+- Network connectivity diagnostics
+- PowerShell scripting
+- IT support troubleshooting
+
+## Project Status
+
+Work in progress. Testing and additional diagnostic features are planned.
+
+## Attribution
+
+Original project: Ginet001 Windows Network Toolkit.
+
+https://github.com/Ginet001/windows-network-toolkit
+
+This repository retains the original project attribution and applicable licence notices.
