@@ -1,41 +1,30 @@
-# Network Troubleshooting Lab - Network Health Check
-$ErrorActionPreference = "Continue"
+# Run as Administrator
+$report = "C:\NetToolkit\logs\health_$(Get-Date -Format 'yyyyMMdd_HHmm').txt"
 
-$root = Split-Path -Parent $PSScriptRoot
-$reportDir = Join-Path $root "reports"
-New-Item -ItemType Directory -Path $reportDir -Force | Out-Null
-$stamp = Get-Date -Format "yyyyMMdd_HHmmss"
-$report = Join-Path $reportDir "network_health_$stamp.txt"
+"===== NETWORK HEALTH CHECK =====" | Out-File $report
+"Date: $(Get-Date)" | Out-File $report -Append
 
-"NETWORK HEALTH REPORT" | Out-File -FilePath $report -Encoding utf8
-"Generated: $(Get-Date)" | Out-File $report -Append -Encoding utf8
-"Computer: $env:COMPUTERNAME" | Out-File $report -Append -Encoding utf8
+"`n[ADAPTERS]" | Out-File $report -Append
+Get-NetAdapter | Format-Table Name, Status, LinkSpeed, MacAddress | Out-File $report -Append
 
-"`r`n[NETWORK ADAPTERS]" | Out-File $report -Append -Encoding utf8
-Get-NetAdapter | Format-Table -AutoSize | Out-String | Out-File $report -Append -Encoding utf8
+"`n[IP ADDRESSES]" | Out-File $report -Append
+Get-NetIPAddress | Where-Object {$_.AddressFamily -eq "IPv4"} | 
+    Format-Table InterfaceAlias, IPAddress, PrefixLength | Out-File $report -Append
 
-"`r`n[IP CONFIGURATION]" | Out-File $report -Append -Encoding utf8
-Get-NetIPConfiguration | Format-List | Out-String | Out-File $report -Append -Encoding utf8
+"`n[DNS SERVERS]" | Out-File $report -Append
+Get-DnsClientServerAddress | Format-Table InterfaceAlias, ServerAddresses | Out-File $report -Append
 
-"`r`n[DNS CLIENT CONFIGURATION]" | Out-File $report -Append -Encoding utf8
-Get-DnsClientServerAddress | Format-Table -AutoSize | Out-String | Out-File $report -Append -Encoding utf8
+"`n[OPEN PORTS]" | Out-File $report -Append
+Get-NetTCPConnection -State Listen | 
+    Sort-Object LocalPort | 
+    Format-Table LocalAddress, LocalPort, OwningProcess | Out-File $report -Append
 
-"`r`n[CONNECTIVITY TESTS]" | Out-File $report -Append -Encoding utf8
-$targets = @("192.0.2.1", "8.8.8.8")
-foreach ($target in $targets) {
-    if ($target -eq "192.0.2.1") { continue } # Documentation-only TEST-NET address; not probed.
-    "Ping $target" | Out-File $report -Append -Encoding utf8
-    Test-Connection -ComputerName $target -Count 4 -ErrorAction SilentlyContinue |
-        Format-Table -AutoSize | Out-String | Out-File $report -Append -Encoding utf8
+"`n[CONNECTIVITY TESTS]" | Out-File $report -Append
+$targets = @("8.8.8.8","1.1.1.1","google.com","microsoft.com")
+foreach ($t in $targets) {
+    $result = Test-Connection $t -Count 2 -Quiet
+    "  $t : $(if ($result) {'REACHABLE'} else {'UNREACHABLE'})" | Out-File $report -Append
 }
 
-"`r`n[DNS LOOKUP]" | Out-File $report -Append -Encoding utf8
-try {
-    Resolve-DnsName example.com -ErrorAction Stop |
-        Format-Table -AutoSize | Out-String | Out-File $report -Append -Encoding utf8
-} catch {
-    "DNS lookup failed: $($_.Exception.Message)" | Out-File $report -Append -Encoding utf8
-}
-
-Write-Host "Health report created: $report" -ForegroundColor Green
-Write-Host "Review the report before sharing; it may contain private network information."
+Write-Host "Report saved to $report" -ForegroundColor Green
+Invoke-Item $report
