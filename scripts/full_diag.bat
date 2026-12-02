@@ -1,49 +1,53 @@
 @echo off
-SET LOG=C:\NetToolkit\logs\diag_%date:~-4,4%%date:~-7,2%%date:~-10,2%_%time:~0,2%%time:~3,2%.txt
-SET LOG=%LOG: =0%
+setlocal EnableExtensions
+title Network Troubleshooting Lab
 
-echo ===== NETWORK DIAGNOSTIC REPORT ===== > %LOG%
-echo Run time: %date% %time% >> %LOG%
-echo. >> %LOG%
+set "ROOT=%~dp0.."
+set "REPORT_DIR=%ROOT%\reports"
+if not exist "%REPORT_DIR%" mkdir "%REPORT_DIR%"
 
-echo [IP CONFIG] >> %LOG%
-ipconfig /all >> %LOG%
+for /f %%I in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set "STAMP=%%I"
+if not defined STAMP set "STAMP=%DATE:~-4%%DATE:~4,2%%DATE:~7,2%_%TIME:~0,2%%TIME:~3,2%%TIME:~6,2%"
+set "STAMP=%STAMP: =0%"
+set "LOG=%REPORT_DIR%\network_diagnostic_%STAMP%.txt"
 
-echo. >> %LOG%
-echo [DNS CACHE] >> %LOG%
-ipconfig /displaydns >> %LOG%
+echo Network Troubleshooting Lab > "%LOG%"
+echo Generated: %DATE% %TIME% >> "%LOG%"
+echo Computer: %COMPUTERNAME% >> "%LOG%"
+echo. >> "%LOG%"
 
-echo. >> %LOG%
-echo [ROUTING TABLE] >> %LOG%
-route print >> %LOG%
+echo [1] IP CONFIGURATION >> "%LOG%"
+ipconfig /all >> "%LOG%" 2>&1
+echo. >> "%LOG%"
 
-echo. >> %LOG%
-echo [ARP TABLE] >> %LOG%
-arp -a >> %LOG%
+echo [2] ROUTING TABLE >> "%LOG%"
+route print >> "%LOG%" 2>&1
+echo. >> "%LOG%"
 
-echo. >> %LOG%
-echo [ACTIVE CONNECTIONS] >> %LOG%
-netstat -ano >> %LOG%
+echo [3] ARP TABLE >> "%LOG%"
+arp -a >> "%LOG%" 2>&1
+echo. >> "%LOG%"
 
-echo. >> %LOG%
-echo [PING GATEWAY] >> %LOG%
-for /f "tokens=3" %%i in ('route print ^| findstr "0.0.0.0"') do (
-    ping -n 4 %%i >> %LOG%
-    goto :doneGW
-)
-:doneGW
+echo [4] ACTIVE CONNECTIONS >> "%LOG%"
+netstat -ano >> "%LOG%" 2>&1
+echo. >> "%LOG%"
 
-echo. >> %LOG%
-echo [PING GOOGLE DNS] >> %LOG%
-ping -n 4 8.8.8.8 >> %LOG%
+echo [5] GATEWAY CONNECTIVITY >> "%LOG%"
+powershell -NoProfile -Command "$g=(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1 -ExpandProperty NextHop); if($g){'Default gateway: '+$g; ping -n 4 $g}else{'No default gateway route found.'}" >> "%LOG%" 2>&1
+echo. >> "%LOG%"
 
-echo. >> %LOG%
-echo [DNS RESOLUTION TEST] >> %LOG%
-nslookup google.com >> %LOG%
+echo [6] PUBLIC IP CONNECTIVITY (8.8.8.8) >> "%LOG%"
+ping -n 4 8.8.8.8 >> "%LOG%" 2>&1
+echo. >> "%LOG%"
 
-echo. >> %LOG%
-echo [TRACEROUTE TO 8.8.8.8] >> %LOG%
-tracert -d -h 15 8.8.8.8 >> %LOG%
+echo [7] DNS RESOLUTION >> "%LOG%"
+nslookup example.com >> "%LOG%" 2>&1
+echo. >> "%LOG%"
 
-echo Done! Report saved to: %LOG%
-start notepad %LOG%
+echo [8] TRACEROUTE >> "%LOG%"
+tracert -d -h 15 -w 1000 8.8.8.8 >> "%LOG%" 2>&1
+echo. >> "%LOG%"
+
+echo Report created: "%LOG%"
+start "" notepad "%LOG%"
+endlocal

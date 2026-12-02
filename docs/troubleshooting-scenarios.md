@@ -1,104 +1,67 @@
+# Troubleshooting Scenarios
 
-# Network Troubleshooting Scenarios
+Use these as guided checks. Commands are diagnostic; they do not automatically repair configuration.
 
-This document contains practical Windows networking troubleshooting scenarios.
+## 1. No internet access
+- Run `ipconfig /all`.
+- Ping the default gateway.
+- Ping `8.8.8.8`.
+- If gateway works but public IP does not, investigate router/WAN connectivity or network policy.
 
-## 1. No Internet Connection
-**Problem:** Computer cannot access the internet.
+## 2. DNS resolution failure
+- Run `nslookup example.com`.
+- Compare with `ping 8.8.8.8`.
+- If IP connectivity works but name lookup fails, investigate DNS configuration.
 
-Commands:
-- `ipconfig /all`
-- `ping 127.0.0.1`
-- `ping 8.8.8.8`
-- `tracert 8.8.8.8`
+## 3. Incorrect IP configuration
+- Run `ipconfig /all`.
+- Check IPv4 address, subnet mask, default gateway, and DHCP status.
+- Do not assign a static address unless the network administrator provides the correct values.
 
-Solution: Check network adapter, default gateway and internet connectivity.
+## 4. Default gateway unreachable
+- Identify the default gateway using `ipconfig`.
+- Run `ping <gateway-address>`.
+- Check Wi-Fi/Ethernet connection, adapter status, and local network policy.
 
-## 2. DNS Resolution Failure
-**Problem:** Websites cannot open using domain names.
+## 5. Slow connection
+- Run repeated pings to the gateway and a known public endpoint.
+- Compare latency and packet loss.
+- Consider Wi-Fi signal, congestion, VPN, and background downloads.
 
-Commands:
-- `nslookup google.com`
-- `ipconfig /displaydns`
-- `ipconfig /flushdns`
+## 6. DNS cache investigation
+- Run `ipconfig /displaydns`.
+- If authorized, clear the cache with `ipconfig /flushdns`.
+- Re-test using `nslookup`.
 
-Solution: Verify DNS server configuration and clear DNS cache.
+## 7. Network adapter issue
+- Run `Get-NetAdapter` in PowerShell.
+- Check whether the intended adapter is Up.
+- Check cable/Wi-Fi state and driver status.
 
-## 3. Incorrect IP Configuration
-**Problem:** Computer receives an unexpected IP address.
+## 8. Packet loss
+- Run `ping -n 20 <gateway-address>`.
+- Compare with a public endpoint.
+- Use `pathping <destination>` for a longer path analysis.
 
-Commands:
-- `ipconfig /all`
-- `ipconfig /release`
-- `ipconfig /renew`
+## 9. DHCP configuration issue
+- Run `ipconfig /all`.
+- Check DHCP Enabled, lease details, and address assignment.
+- Do not release/renew a managed connection without considering business impact.
 
-Solution: Check DHCP configuration and renew the IP lease.
+## 10. Website access failure
+- Run `nslookup <domain>`.
+- Test another website and another browser.
+- Check proxy, VPN, firewall, and certificate/time settings.
 
-## 4. Default Gateway Unreachable
-**Problem:** Computer cannot communicate with its router.
-
-Commands:
-- `ipconfig`
-- `ping [gateway-IP]`
-- `route print`
-
-Solution: Check network connection and gateway configuration.
-
-## 5. Slow Network Connection
-**Problem:** Internet connection is unusually slow.
-
-Commands:
-- `ping 8.8.8.8 -n 10`
-- `tracert 8.8.8.8`
-- `netstat -ano`
-
-Solution: Investigate latency, packet loss and congestion.
-
-## 6. DNS Cache Problems
-**Problem:** Websites are not resolving correctly.
-
-Commands:
-- `ipconfig /displaydns`
-- `ipconfig /flushdns`
-- `nslookup example.com`
-
-Solution: Clear DNS cache and test resolution again.
-
-## 7. Network Adapter Issue
-**Problem:** Wi-Fi or Ethernet adapter is disconnected.
-
-Commands:
-- `ipconfig /all`
-- `Get-NetAdapter`
-- `Get-NetIPConfiguration`
-
-Solution: Check adapter status, cable, Wi-Fi connection and drivers.
-
-## 8. Packet Loss
-**Problem:** Network packets are being lost.
-
-Commands:
-- `ping 8.8.8.8 -n 20`
-- `pathping 8.8.8.8`
-
-Solution: Investigate network congestion and connectivity issues.
-
-## 9. DHCP Configuration Issue
-**Problem:** Computer is not receiving an expected IP address automatically.
-
-Commands:
-- `ipconfig /all`
-- `ipconfig /release`
-- `ipconfig /renew`
-
-Solution: Check DHCP settings and server availability.
-
-## 10. Website Access Failure
-**Problem:** A particular website cannot be accessed.
-
-Commands:
-- `nslookup example.com`
-- `ping example.com`
-- `tracert example.com`
-
-Solution: Check DNS resolution, connectivity and website availability.
+## Useful commands
+```powershell
+ipconfig /all
+ping 8.8.8.8
+nslookup example.com
+tracert example.com
+route print
+arp -a
+netstat -ano
+Get-NetAdapter
+Get-NetIPConfiguration
+```

@@ -1,89 +1,52 @@
-
 # Network Troubleshooting Lab
 
-A Windows-based networking troubleshooting toolkit using Batch scripting and PowerShell.
-
-## Project Overview
-
-This project demonstrates practical networking diagnostics and IT support troubleshooting using built-in Windows commands and PowerShell scripts.
+A Windows-focused network diagnostics toolkit for collecting network configuration, testing connectivity, and documenting common troubleshooting workflows.
 
 ## Features
+- Collects IP configuration, DNS cache summary, routing table, ARP table, active connections, gateway reachability, public DNS reachability, DNS resolution, and a traceroute.
+- PowerShell health check for adapter status, IP/DNS configuration, and connectivity checks.
+- Creates timestamped reports under `reports/`.
+- Includes practical troubleshooting scenarios and a test checklist.
 
-- Network adapter information
-- IP configuration diagnostics
-- DNS server inspection
-- Gateway connectivity testing
-- Ping and traceroute testing
-- DNS lookup using nslookup
-- ARP and routing table inspection
-- Active network connection monitoring
-- Automated diagnostic report generation
-- Practical troubleshooting scenarios
+## Requirements
+- Windows 10 or Windows 11
+- Built-in Command Prompt and Windows PowerShell
+- No third-party packages required
 
-## Technologies
+## Quick start
+1. Download or clone this repository.
+2. Open the project folder.
+3. Run `scripts\full_diag.bat` (double-click it).
+4. Find the generated report in the `reports` folder.
+5. To run the optional PowerShell check, open PowerShell in the project folder and run:
+   `powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\net_health.ps1"`
 
-- Windows 10/11
-- Command Prompt
-- PowerShell
-- Batch scripting
-- GitHub
+   The execution-policy option applies only to this process invocation; it does not change the machine-wide policy. If your organization manages script execution, follow its policy instead.
 
-## Project Structure
+## Reports and privacy
+Reports can contain private network details (local IP addresses, adapter names, DNS servers, hostnames, and connection information). Review and redact reports before sharing them. The `reports/` folder is ignored by Git by default.
 
+## Project structure
 ```text
 network-troubleshooting-lab/
 ├── scripts/
 │   ├── full_diag.bat
 │   └── net_health.ps1
 ├── docs/
-│   └── troubleshooting-scenarios.md
-├── LaunchNetwork.bat
+│   ├── troubleshooting-scenarios.md
+│   └── test-results-template.md
+├── reports/
+│   └── .gitkeep
+├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
-## Commands Used
-
-| Command | Purpose |
-|---|---|
-| ipconfig /all | Network configuration |
-| ping | Connectivity testing |
-| tracert | Route tracing |
-| nslookup | DNS lookup |
-| route print | Routing information |
-| arp -a | ARP table |
-| netstat -ano | Network connections |
-| ipconfig /flushdns | Clear DNS cache |
-
-## How to Run
-
-1. Download or clone this repository.
-2. Open the project on a Windows computer.
-3. Navigate to the scripts folder.
-4. Run the diagnostic scripts.
-5. Review the generated reports.
-
-Run scripts only on systems you are authorized to administer.
-
-## Troubleshooting Documentation
-
-See [Troubleshooting Scenarios](docs/troubleshooting-scenarios.md).
-
-## Learning Outcomes
-
-- Windows networking fundamentals
-- IP addressing and DNS
-- Network connectivity diagnostics
-- PowerShell scripting
-- IT support troubleshooting
-
-## Project Status
-
-Work in progress. Testing and additional diagnostic features are planned.
+## Limitations
+This toolkit collects diagnostic information; it does not automatically repair network settings. Some tests may fail because of firewall rules, VPNs, captive portals, or network policies. A failed ping alone does not prove that internet access is unavailable.
 
 ## Attribution
+This is a learning project. If you adapt code from another repository, retain that project's copyright and license notices and clearly credit the original author. The scripts in this package are provided as the project's own concise implementation.
 
-Original project: Ginet001 Windows Network Toolkit.
-
-https://github.com/Ginet001/windows-network-toolkit
-
-This repository retains the original project attribution and applicable licence notices.
+## Suggested resume description
+Built a Windows network diagnostics toolkit using Batch and PowerShell to collect IP configuration, inspect network adapters, and test gateway, DNS, and internet connectivity; documented troubleshooting scenarios and report-handling practices.
