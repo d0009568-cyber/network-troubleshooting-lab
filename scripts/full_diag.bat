@@ -3,7 +3,7 @@ setlocal EnableExtensions
 title Network Troubleshooting Lab
 
 set "ROOT=%~dp0.."
-set "REPORT_DIR=%ROOT%\reports"
+set "REPORT_DIR=C:\NetToolkit\logs"
 if not exist "%REPORT_DIR%" mkdir "%REPORT_DIR%"
 
 for /f %%I in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set "STAMP=%%I"
